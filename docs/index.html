@@ -277,6 +277,13 @@ footer p { margin: 4px auto; max-width: 80ch; }
       </div>
     </div>
 
+    <div class="tiles" id="t-holdings" style="margin-top:var(--gap)" aria-label="Contenu actuel du portefeuille">
+      <div class="tile"><div class="k">Argent</div><div class="v" id="h-money">—</div><div class="d" id="h-money-d">—</div></div>
+      <div class="tile"><div class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--s-a);margin-right:6px"></span>Stock A</div><div class="v" id="h-A">—</div><div class="d" id="h-A-d">—</div></div>
+      <div class="tile"><div class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--s-b);margin-right:6px"></span>Stock B</div><div class="v" id="h-B">—</div><div class="d" id="h-B-d">—</div></div>
+      <div class="tile"><div class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--s-c);margin-right:6px"></span>Stock C</div><div class="v" id="h-C">—</div><div class="d" id="h-C-d">—</div></div>
+    </div>
+
     <div class="card" style="margin-top:var(--gap)" aria-labelledby="h-eg">
       <div class="eg-head">
         <div>
@@ -664,6 +671,14 @@ function renderTiles() {
     $("t-value").textContent = eur(v);
     $("t-value-d").innerHTML = `${eur(live.holdings.money)} d'argent · ${products.map(p => `${nf(0).format(live.holdings.products[p])} ${p}`).join(" · ")}` +
       (start ? `<br>${arrow(v - start)} ${sgn(v - start)} depuis le tick 1` : "");
+    const H = live.holdings;
+    $("h-money").textContent = eur(H.money, 2);
+    $("h-money-d").textContent = `${nf(1).format(100 * H.money / v)} % du portefeuille`;
+    products.forEach(p => {
+      const q = H.products[p], val = q * lp.last[p];
+      $("h-" + p).textContent = `${nf(0).format(q)} u.`;
+      $("h-" + p + "-d").innerHTML = `${eur(val)} au prix ${nf(4).format(lp.last[p])} · <strong>${nf(1).format(100 * val / v)} %</strong> du portefeuille`;
+    });
     const hv = holdValue(lp.last), dh = v - hv;
     $("t-hold").innerHTML = `${arrow(dh)} ${sgn(dh)}`; $("t-hold").className = "v " + cls(dh);
     $("t-hold-d").textContent = Math.abs(dh) < 0.5 ? "Aucun trade réel pour l'instant : on est exactement sur « ne rien faire »." : `Valeur « ne rien faire » : ${eur(hv)}`;
