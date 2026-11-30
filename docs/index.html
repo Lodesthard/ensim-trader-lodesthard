@@ -708,9 +708,9 @@ function renderEndgame() {
     (active ? '<span class="phase on">Règle de fin active</span>' : `<span class="phase">Règle active dans ≈ ${nf(0).format(startsIn)} h</span>`);
   const lp = lastPrices();
   const RULE = {
-    A: "Vendre près du sommet restant si prix > final prévu ; acheter près du creux restant si prix < final prévu ; sinon attendre.",
-    B: `Conservé. Dans les ${E.park_ticks} derniers ticks, l'argent inutilisé est placé en B (≤ 60 u. par tick).`,
-    C: "Même règle que A, cycle de 24 ticks.",
+    A: `Ordre fixe : vente de ${Math.abs(E.orders.A) * 100} u. par tick (jusqu'à épuisement du stock).`,
+    B: `Ordre fixe : achat de ${E.orders.B * 100} u. par tick.`,
+    C: `Ordre fixe : achat de ${E.orders.C * 100} u. par tick (dans la limite de l'argent disponible).`,
   };
   $("eg-body").innerHTML = products.map(p => {
     const f = E.products[p].forecast, px = lp ? lp.last[p] : null;

@@ -182,15 +182,16 @@ l'argent ne rapporte rien et un achat tardif n'a plus le temps de remonter.
   ajusté par moindres carrés (R² = 0,98 pour A, 0,998 pour C). Prix final prévu =
   moyenne des prévisions à ± 3 ticks de la fin estimée.
 - **Ticks restants :** heures restantes ÷ rythme du marché sur les 72 dernières heures.
-- **Pendant les 8 derniers ticks**, la prévision remplace le signal pour A et C :
-  - vendre si le prix est au-dessus du prix final prévu **et** proche du meilleur
-    prix encore attendu (sinon on attend le sommet) ;
-  - acheter si le prix est en dessous du prix final prévu **et** proche du plus
-    bas encore attendu ;
-  - taille : 5 % d'écart → 100 unités ;
-  - sinon, conserver.
-- **B :** pendant les 6 derniers ticks, l'argent inutilisé est placé en B
-  (60 unités par tick au maximum), car B monte en moyenne et l'argent non.
+- **Pendant les 8 derniers ticks**, des ordres fixes remplacent le signal, à chaque tick :
+  - **A :** vente de 100 unités (jusqu'à épuisement du stock) ;
+  - **B :** achat de 10 unités ;
+  - **C :** achat de 100 unités ;
+  - les garde-fous (§ 3.6) s'appliquent toujours. La prévision ne sert plus
+    qu'à l'affichage du tableau de bord.
+- *Version précédente (30/11) :* vente/achat de A et C selon la prévision
+  (près du sommet/creux restant, 5 % d'écart → 100 u.) et placement de l'argent
+  inutilisé en B (≤ 60 u. pendant les 6 derniers ticks) ; résultats de test
+  ci-dessous.
 
 Test : on fait comme si la partie s'arrêtait à 26 ticks passés différents.
 

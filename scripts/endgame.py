@@ -3,16 +3,14 @@
 At the end, the score is money + stock x final price. Cash earns nothing and a
 unit bought late has no time to come back, so during the last ENDGAME_TICKS:
 
-- A and C (cycle + trend, model fits the history with R^2 > 0.9): the
-  forecast final price replaces the mean-reversion signal.
-  * sell only if the current price is above the forecast final price AND close
-    to the best price still expected before the end (don't sell on the way up);
-  * buy only if the current price is below the forecast final price AND close
-    to the lowest price still expected (the rebound must happen before the end);
-  * size grows with the expected gain: 5 % gap -> 100 units (x2, aggressive);
-  * otherwise hold (any other trade would lose money by the end).
-- B (slow rise, no reliable cycle): in the last PARK_TICKS, idle cash is parked
-  in B in small slices, because B rises on average and cash does not.
+fixed orders replace the signal, every tick:
+- A: sell 100 units (until the stock is empty);
+- B: buy 10 units;
+- C: buy 100 units.
+The stock and budget guards of algorithm.py still apply (never sell more than
+held, never spend below the reserve).
+
+The final-price forecast below is kept for the dashboard only.
 
 Forecast model, per product with a cycle of period P (from signals.PRODUCT_CONFIG):
     price(t) = a + b*t + (c + d*t)*sin(2*pi*t/P) + (e + f*t)*cos(2*pi*t/P)
@@ -32,8 +30,7 @@ NEAR_PEAK = 0.97        # sell only if price >= 97 % of the best price still exp
 FULL_SELL_GAP = 0.05    # 5 % gap with the forecast final price -> 100 units
 MIN_GAP = 0.01          # below +1 % expected gain, not worth selling
 MIN_R2 = 0.90           # model must explain 90 % of the price variance
-PARK_TICKS = 6          # park idle cash in B during the last 6 ticks
-PARK_ORDER = 0.6        # 60 units of B per tick at most
+ENDGAME_ORDERS = {"A": -1.0, "B": 0.1, "C": 1.0}  # 1.0 = 100 units per tick
 PACE_WINDOW_H = 72      # market pace measured over the last 72 hours
 PERIODS = {"A": 48, "C": 24}
 
@@ -129,28 +126,7 @@ def endgame_order(product, ticks, prices, base_order, remaining, fc=None):
     """Return (order, phase, reason). Outside the endgame: base order unchanged."""
     if remaining > ENDGAME_TICKS:
         return base_order, "normal", None
-    left = f"fin de partie (~{remaining:.0f} ticks restants)"
-    if product == "B":
-        if remaining <= PARK_TICKS:
-            return PARK_ORDER, "fin", (f"{left} : l'argent ne rapporte rien, B monte en moyenne "
-                                       f"→ placement de l'argent inutilisé en B (≤ {PARK_ORDER * 100:.0f} u.)")
-        return 0.0, "fin", f"{left} : B conservé (hausse lente)"
-    fc = fc if fc is not None else forecast(product, ticks, prices, remaining)
-    if fc is None:
-        return min(base_order, 0.0), "fin", f"{left} : modèle peu fiable, achats bloqués"
-    price = prices[-1]
-    gap = price / fc["final"] - 1          # > 0: price above the expected final price
-    info = (f"prix {price:.4f} vs final prévu {fc['final']:.4f} ({gap * 100:+.1f} %)"
-            ).replace(".", ",")
-    if gap > MIN_GAP:
-        if price >= NEAR_PEAK * fc["best_ahead"]:
-            order = -min(1.0, gap / FULL_SELL_GAP)
-            return order, "fin", f"{left} : {info}, proche du sommet restant → vente {abs(order) * 100:.0f} u."
-        return 0.0, "fin", f"{left} : {info}, sommet encore à venir → attendre"
-    up = fc["final"] / price - 1           # > 0: price below the expected final price
-    if up > MIN_GAP:
-        if price <= fc["worst_ahead"] / NEAR_PEAK:
-            order = min(1.0, up / FULL_SELL_GAP)
-            return order, "fin", f"{left} : {info}, proche du creux restant → achat {order * 100:.0f} u."
-        return 0.0, "fin", f"{left} : {info}, creux encore à venir → attendre"
-    return 0.0, "fin", f"{left} : {info}, écart trop faible → conserver"
+    order = ENDGAME_ORDERS.get(product, 0.0)
+    side = "vente" if order < 0 else "achat"
+    return order, "fin", (f"fin de partie (~{remaining:.0f} ticks restants) : "
+                          f"ordre fixe → {side} {abs(order) * 100:.0f} u. par tick")

@@ -18,7 +18,7 @@ import time
 
 from adaptive import adaptive_series, describe, hit_rates, dead_zones
 from backtest import adaptive_test, endgame_test, load, simulate
-from endgame import (END_UTC, ENDGAME_TICKS, PARK_TICKS, PERIODS, TICK_UNCERTAINTY,
+from endgame import (END_UTC, ENDGAME_ORDERS, ENDGAME_TICKS, PERIODS, TICK_UNCERTAINTY,
                      estimate_remaining_ticks, fit_model, forecast, predict)
 from signals import (DEAD_ZONE, FAMILIES, METHODS, MIN_HISTORY, PRODUCT_CONFIG,
                      product_index, to_order)
@@ -218,7 +218,7 @@ def main():
     endgame = {
         "end_utc": END_UTC.isoformat(), "remaining_ticks": r(remaining, 1),
         "hours_per_tick": r(pace_h, 2), "hours_left": r(hours_left, 1),
-        "endgame_ticks": ENDGAME_TICKS, "park_ticks": PARK_TICKS, "products": eg_products,
+        "endgame_ticks": ENDGAME_TICKS, "orders": ENDGAME_ORDERS, "products": eg_products,
         "test": [{"end_tick": row["end_tick"],
                   **{f"err{e}": {p: r(v, 1) for p, v in row[e].items()} for e in (0, -4, 4)}}
                  for row in eg_rows],
